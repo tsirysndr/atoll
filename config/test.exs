@@ -40,6 +40,9 @@ else
     database: Path.expand("atoll_test#{System.get_env("MIX_TEST_PARTITION")}.sqlite3"),
     pool: Ecto.Adapters.SQL.Sandbox,
     pool_size: 1
+
+  # Tests start the watchdog explicitly with a fake halt.
+  config :atoll, :sqlite_write_watchdog, enabled: false
 end
 
 # We don't run a server during test. If one is required,

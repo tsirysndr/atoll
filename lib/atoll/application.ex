@@ -122,7 +122,8 @@ defmodule Atoll.Application do
           retention_children ++
           Atoll.Accounts.SignupCleanupWorker.children() ++
           Atoll.Accounts.SignupRetryWorker.children() ++
-          Atoll.OAuth.KeyCheckWorker.children()
+          Atoll.OAuth.KeyCheckWorker.children() ++
+          Atoll.Database.WriteWatchdog.children()
       end
 
     # Start the optional reader before the endpoint and any background workers.

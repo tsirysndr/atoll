@@ -46,6 +46,20 @@ serialize writers across the database, so PostgreSQL remains the choice for
 multiple nodes, replicas, or higher write concurrency. `READ_DATABASE_URL` is
 rejected with SQLite.
 
+### Writer lock watchdog
+
+When the pool disconnects a connection whose statement overran its timeout, the
+native handle can outlive the disconnect with the writer lock still held. Every
+later `BEGIN IMMEDIATE` then fails with `database is locked` while reads keep
+working, so `SELECT 1` health checks stay green. `Atoll.Database.WriteWatchdog`
+probes the writer lock every ten seconds on a handle of its own; once the lock
+has stayed held for a minute it halts the VM with exit status 1 so the service
+supervisor restarts it, and `/xrpc/_health` answers 503 in the meantime. Run the
+release under a supervisor that restarts on failure (`Restart=on-failure` in the
+systemd unit from [deploy.md](deploy.md)). Tune or disable it with
+`config :atoll, :sqlite_write_watchdog` (`enabled`, `interval_ms`,
+`busy_timeout_ms`, `halt_after_ms`).
+
 The existing `ATOLL_BLOB_STORAGE=postgres` value means database-backed blobs;
 with this adapter those blobs live in SQLite. S3 remains supported. Likewise,
 the existing `postgres` rate-limit backend value selects the primary database.

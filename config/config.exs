@@ -35,6 +35,12 @@ if database == :sqlite do
     foreign_keys: :on,
     busy_timeout: 5_000,
     default_transaction_mode: :immediate
+
+  config :atoll, :sqlite_write_watchdog,
+    enabled: true,
+    interval_ms: 10_000,
+    busy_timeout_ms: 2_000,
+    halt_after_ms: 60_000
 end
 
 config :atoll,

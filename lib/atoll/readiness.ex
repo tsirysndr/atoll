@@ -1,9 +1,15 @@
 defmodule Atoll.Readiness do
   @moduledoc "Bounded connectivity probes for the primary and optional reader, independent of liveness."
+  require Atoll.Database
 
   def check do
     started = System.monotonic_time()
-    outcome = database()
+
+    # A stuck SQLite writer lock still answers reads; only the write probe sees it.
+    outcome =
+      if Atoll.Database.sqlite?() and Atoll.Database.WriteWatchdog.locked?(),
+        do: :unavailable,
+        else: database()
 
     :telemetry.execute(
       [:atoll, :readiness, :check],
